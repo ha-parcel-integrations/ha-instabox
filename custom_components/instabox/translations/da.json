@@ -1,0 +1,221 @@
+{
+  "title": "Instabox",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Konfigurer Instabox",
+        "description": "Log ind med din Instabox-konto for at finde dine pakker automatisk, eller tilføj sporingskoder manuelt.",
+        "menu_options": {
+          "account": "Instabox-konto",
+          "tracking": "Sporingskoder"
+        }
+      },
+      "account": {
+        "title": "Log ind på Instabox",
+        "description": "Instabox sender en engangskode til den e-mailadresse eller det telefonnummer, du bruger i Instabox-appen.",
+        "data": {
+          "input": "E-mailadresse eller telefonnummer",
+          "country": "Land"
+        },
+        "data_description": {
+          "input": "Din e-mailadresse virker bedst: et telefonnummer virker først, når en Instabox-konto allerede har det. Et telefonnummer uden landekode får landekoden for landet nedenfor.",
+          "country": "Landet for din Instabox-konto."
+        }
+      },
+      "code": {
+        "title": "Indtast koden",
+        "description": "Indtast koden, som Instabox sendte til {input}.",
+        "data": {
+          "code": "Kode"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Log ind på Instabox igen",
+        "description": "Dit Instabox-login er udløbet. Instabox sender en ny kode til {input}."
+      }
+    },
+    "error": {
+      "invalid_input": "Det er ikke en e-mailadresse eller et telefonnummer, som Instabox accepterer.",
+      "invalid_code": "Koden er ikke korrekt. Tjek den, og prøv igen.",
+      "cannot_connect": "Kunne ikke få forbindelse til Instabox. Prøv igen senere.",
+      "phone_without_account": "Der er endnu ingen Instabox-konto til dette telefonnummer. Log ind med din e-mailadresse i stedet; Instabox opretter kontoen ud fra den."
+    },
+    "abort": {
+      "already_configured": "Denne Instabox-konto eller sporingskoderne er allerede konfigureret.",
+      "reauth_successful": "Logget ind på Instabox igen.",
+      "wrong_account": "Det er en anden Instabox-konto end den, der er konfigureret her."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Instabox-indstillinger",
+        "menu_options": {
+          "parcels": "Pakker",
+          "settings": "Indstillinger"
+        }
+      },
+      "parcels": {
+        "title": "Administrer pakker",
+        "description": "Indsæt sporingslinket fra Instabox' sms eller e-mail, eller koden i slutningen af det. Pakke-ID'et i Instabox-appen er ikke en sporingskode.",
+        "data": {
+          "tracking_codes": "Sporingskoder"
+        }
+      },
+      "settings": {
+        "title": "Skift indstillinger",
+        "data": {
+          "delivered_filter_type": "Leverede pakker: filtrer efter",
+          "delivered_filter_amount": "Leverede pakker: antal"
+        },
+        "data_description": {
+          "delivered_filter_type": "Vis leverede pakker fra de seneste X dage, eller begræns til de X seneste.",
+          "delivered_filter_amount": "Antal dage eller pakker, der skal vises."
+        }
+      }
+    },
+    "error": {
+      "invalid_tracking_code": "Det ligner ikke en Instabox-sporingskode.",
+      "parcel_id_not_tracking_code": "Det er pakke-ID'et fra Instabox-appen, ikke en sporingskode. Brug sporingslinket fra Instabox' sms eller e-mail."
+    }
+  },
+  "selector": {
+    "delivered_filter_type": {
+      "options": {
+        "days": "Dage",
+        "parcels": "Antal pakker"
+      }
+    },
+    "country": {
+      "options": {
+        "be": "Belgien",
+        "dk": "Danmark",
+        "fi": "Finland",
+        "nl": "Holland",
+        "no": "Norge",
+        "se": "Sverige"
+      }
+    }
+  },
+  "services": {
+    "track_parcel": {
+      "name": "Spor pakke",
+      "description": "Begynd at spore en pakke ved hjælp af dens Instabox-sporingskode eller sporingslink.",
+      "fields": {
+        "tracking_code": {
+          "name": "Sporingskode",
+          "description": "Sporingslinket fra Instabox' sms eller e-mail, eller koden i slutningen af det."
+        },
+        "contents": {
+          "name": "Indhold",
+          "description": "Hvad der er i pakken, med dine egne ord. Hvis du kalder den igen for en fulgt pakke, erstattes indholdet; en tom tekst rydder det."
+        }
+      }
+    },
+    "untrack_parcel": {
+      "name": "Stop sporing af pakke",
+      "description": "Stop med at spore en pakke ved hjælp af dens Instabox-sporingskode.",
+      "fields": {
+        "tracking_code": {
+          "name": "Sporingskode",
+          "description": "Instabox-sporingskoden, der skal stoppes med at spore."
+        }
+      }
+    },
+    "update_contents": {
+      "name": "Opdater pakkens indhold",
+      "description": "Angiv med dine egne ord, hvad der er i en pakke, for en sporingskode. En tom tekst rydder indholdet.",
+      "fields": {
+        "tracking_code": {
+          "name": "Sporingskode",
+          "description": "Instabox-sporingskoden."
+        },
+        "contents": {
+          "name": "Indhold",
+          "description": "Hvad der er i pakken, med dine egne ord. En tom tekst rydder det."
+        },
+        "config_entry_id": {
+          "name": "Konto",
+          "description": "Den Instabox-post, indholdet skal gemmes for. Kun nødvendigt, når mere end én er konfigureret, og ingen af dem har koden endnu."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_tracking_hub": {
+      "message": "Konfigurer Instabox-sporingskoder først. En Instabox-konto finder selv sine pakker."
+    },
+    "tracking_code_required": {
+      "message": "En Instabox-sporingskode er påkrævet."
+    },
+    "parcel_id_not_tracking_code": {
+      "message": "Det er pakke-ID'et fra Instabox-appen, ikke en sporingskode. Brug sporingslinket fra Instabox' sms eller e-mail."
+    },
+    "not_loaded": {
+      "message": "Instabox er ikke indlæst."
+    },
+    "unknown_entry": {
+      "message": "{entry_id} er ikke en indlæst Instabox-post."
+    },
+    "update_contents_entry_required": {
+      "message": "Ingen Instabox-post har denne kode. Vælg den post, indholdet skal gemmes for."
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "parcel_registered": "En pakke blev registreret",
+      "parcel_status_changed": "En pakkes status ændrede sig",
+      "parcel_delivered": "En pakke blev leveret",
+      "parcel_delivery_time_changed": "En pakkes forventede leveringstid ændrede sig",
+      "outgoing_parcel_status_changed": "En afsendt pakkes status ændrede sig",
+      "outgoing_parcel_delivered": "En afsendt pakke blev leveret"
+    }
+  },
+  "entity": {
+    "button": {
+      "refresh": {
+        "name": "Opdater"
+      }
+    },
+    "calendar": {
+      "deliveries": {
+        "name": "Leveringer"
+      }
+    },
+    "sensor": {
+      "incoming_parcels": {
+        "name": "Indkommende pakker",
+        "unit_of_measurement": "pakker"
+      },
+      "en_route_to_pickup_point": {
+        "name": "På vej til afhentningssted",
+        "unit_of_measurement": "pakker"
+      },
+      "awaiting_pickup": {
+        "name": "Klar til afhentning",
+        "unit_of_measurement": "pakker"
+      },
+      "next_delivery": {
+        "name": "Næste levering"
+      },
+      "delivered_parcels": {
+        "name": "Leverede pakker",
+        "unit_of_measurement": "pakker"
+      },
+      "outgoing_parcels": {
+        "name": "Udgående pakker",
+        "unit_of_measurement": "pakker"
+      },
+      "outgoing_delivered_parcels": {
+        "name": "Udgående leverede pakker",
+        "unit_of_measurement": "pakker"
+      },
+      "last_update": {
+        "name": "Sidste vellykkede opdatering"
+      },
+      "parcel": {
+        "name": "Pakke {barcode}"
+      }
+    }
+  }
+}

@@ -1,0 +1,221 @@
+{
+  "title": "Instabox",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Konfigurera Instabox",
+        "description": "Logga in med ditt Instabox-konto för att hitta dina paket automatiskt, eller lägg till spårningskoder för hand.",
+        "menu_options": {
+          "account": "Instabox-konto",
+          "tracking": "Spårningskoder"
+        }
+      },
+      "account": {
+        "title": "Logga in på Instabox",
+        "description": "Instabox skickar en engångskod till den e-postadress eller det telefonnummer du använder i Instabox-appen.",
+        "data": {
+          "input": "E-postadress eller telefonnummer",
+          "country": "Land"
+        },
+        "data_description": {
+          "input": "Din e-postadress fungerar bäst: ett telefonnummer fungerar först när ett Instabox-konto redan har det. Ett telefonnummer utan landsnummer får landsnumret för landet nedan.",
+          "country": "Landet för ditt Instabox-konto."
+        }
+      },
+      "code": {
+        "title": "Ange koden",
+        "description": "Ange koden som Instabox skickade till {input}.",
+        "data": {
+          "code": "Kod"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Logga in på Instabox igen",
+        "description": "Din Instabox-inloggning har gått ut. Instabox skickar en ny kod till {input}."
+      }
+    },
+    "error": {
+      "invalid_input": "Det är ingen e-postadress eller inget telefonnummer som Instabox godtar.",
+      "invalid_code": "Koden stämmer inte. Kontrollera den och försök igen.",
+      "cannot_connect": "Kunde inte nå Instabox. Försök igen senare.",
+      "phone_without_account": "Det finns inget Instabox-konto för det här telefonnumret ännu. Logga in med din e-postadress i stället; Instabox skapar kontot utifrån den."
+    },
+    "abort": {
+      "already_configured": "Det här Instabox-kontot eller spårningskoderna är redan konfigurerade.",
+      "reauth_successful": "Inloggad på Instabox igen.",
+      "wrong_account": "Det är ett annat Instabox-konto än det som är konfigurerat här."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Instabox-alternativ",
+        "menu_options": {
+          "parcels": "Paket",
+          "settings": "Inställningar"
+        }
+      },
+      "parcels": {
+        "title": "Hantera paket",
+        "description": "Klistra in spårningslänken från Instabox sms eller e-post, eller koden i slutet av den. Paket-ID:t i Instabox-appen är ingen spårningskod.",
+        "data": {
+          "tracking_codes": "Spårningskoder"
+        }
+      },
+      "settings": {
+        "title": "Ändra inställningar",
+        "data": {
+          "delivered_filter_type": "Levererade paket: filtrera efter",
+          "delivered_filter_amount": "Levererade paket: antal"
+        },
+        "data_description": {
+          "delivered_filter_type": "Visa levererade paket från de senaste X dagarna, eller begränsa till de X senaste.",
+          "delivered_filter_amount": "Antal dagar eller paket att visa."
+        }
+      }
+    },
+    "error": {
+      "invalid_tracking_code": "Det ser inte ut som en Instabox-spårningskod.",
+      "parcel_id_not_tracking_code": "Det är paket-ID:t från Instabox-appen, ingen spårningskod. Använd spårningslänken från Instabox sms eller e-post."
+    }
+  },
+  "selector": {
+    "delivered_filter_type": {
+      "options": {
+        "days": "Dagar",
+        "parcels": "Antal paket"
+      }
+    },
+    "country": {
+      "options": {
+        "be": "Belgien",
+        "dk": "Danmark",
+        "fi": "Finland",
+        "nl": "Nederländerna",
+        "no": "Norge",
+        "se": "Sverige"
+      }
+    }
+  },
+  "services": {
+    "track_parcel": {
+      "name": "Spåra paket",
+      "description": "Börja spåra ett paket med dess Instabox-spårningskod eller spårningslänk.",
+      "fields": {
+        "tracking_code": {
+          "name": "Spårningskod",
+          "description": "Spårningslänken från Instabox sms eller e-post, eller koden i slutet av den."
+        },
+        "contents": {
+          "name": "Innehåll",
+          "description": "Vad som finns i paketet, med dina egna ord. Om du anropar den igen för ett spårat paket ersätts innehållet; en tom text rensar det."
+        }
+      }
+    },
+    "untrack_parcel": {
+      "name": "Sluta spåra paket",
+      "description": "Sluta spåra ett paket med dess Instabox-spårningskod.",
+      "fields": {
+        "tracking_code": {
+          "name": "Spårningskod",
+          "description": "Instabox-spårningskoden att sluta spåra."
+        }
+      }
+    },
+    "update_contents": {
+      "name": "Uppdatera paketets innehåll",
+      "description": "Ange vad som finns i ett paket, med dina egna ord, för en spårningskod. En tom text rensar innehållet.",
+      "fields": {
+        "tracking_code": {
+          "name": "Spårningskod",
+          "description": "Instabox-spårningskoden."
+        },
+        "contents": {
+          "name": "Innehåll",
+          "description": "Vad som finns i paketet, med dina egna ord. En tom text rensar det."
+        },
+        "config_entry_id": {
+          "name": "Konto",
+          "description": "Den Instabox-post som innehållet ska sparas för. Behövs bara när mer än en är konfigurerad och ingen listar koden än."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_tracking_hub": {
+      "message": "Konfigurera Instabox-spårningskoder först. Ett Instabox-konto hittar sina paket själv."
+    },
+    "tracking_code_required": {
+      "message": "En Instabox-spårningskod krävs."
+    },
+    "parcel_id_not_tracking_code": {
+      "message": "Det är paket-ID:t från Instabox-appen, ingen spårningskod. Använd spårningslänken från Instabox sms eller e-post."
+    },
+    "not_loaded": {
+      "message": "Instabox är inte laddat."
+    },
+    "unknown_entry": {
+      "message": "{entry_id} är ingen laddad Instabox-post."
+    },
+    "update_contents_entry_required": {
+      "message": "Ingen Instabox-post listar den här koden. Välj den post som innehållet ska sparas för."
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "parcel_registered": "Ett paket registrerades",
+      "parcel_status_changed": "Ett pakets status ändrades",
+      "parcel_delivered": "Ett paket levererades",
+      "parcel_delivery_time_changed": "Ett pakets förväntade leveranstid ändrades",
+      "outgoing_parcel_status_changed": "Ett skickat pakets status ändrades",
+      "outgoing_parcel_delivered": "Ett skickat paket levererades"
+    }
+  },
+  "entity": {
+    "button": {
+      "refresh": {
+        "name": "Uppdatera"
+      }
+    },
+    "calendar": {
+      "deliveries": {
+        "name": "Leveranser"
+      }
+    },
+    "sensor": {
+      "incoming_parcels": {
+        "name": "Inkommande paket",
+        "unit_of_measurement": "paket"
+      },
+      "en_route_to_pickup_point": {
+        "name": "På väg till utlämningsställe",
+        "unit_of_measurement": "paket"
+      },
+      "awaiting_pickup": {
+        "name": "Redo för upphämtning",
+        "unit_of_measurement": "paket"
+      },
+      "next_delivery": {
+        "name": "Nästa leverans"
+      },
+      "delivered_parcels": {
+        "name": "Levererade paket",
+        "unit_of_measurement": "paket"
+      },
+      "outgoing_parcels": {
+        "name": "Utgående paket",
+        "unit_of_measurement": "paket"
+      },
+      "outgoing_delivered_parcels": {
+        "name": "Utgående levererade paket",
+        "unit_of_measurement": "paket"
+      },
+      "last_update": {
+        "name": "Senaste lyckade uppdatering"
+      },
+      "parcel": {
+        "name": "Paket {barcode}"
+      }
+    }
+  }
+}

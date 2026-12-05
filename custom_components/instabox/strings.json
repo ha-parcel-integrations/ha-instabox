@@ -1,0 +1,221 @@
+{
+  "title": "Instabox",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up Instabox",
+        "description": "Sign in with your Instabox account to find your parcels automatically, or add tracking codes by hand.",
+        "menu_options": {
+          "account": "Instabox account",
+          "tracking": "Tracking codes"
+        }
+      },
+      "account": {
+        "title": "Sign in to Instabox",
+        "description": "Instabox sends a one-time code to the e-mail address or phone number you use in the Instabox app.",
+        "data": {
+          "input": "E-mail address or phone number",
+          "country": "Country"
+        },
+        "data_description": {
+          "input": "Your e-mail address works best: a phone number only works once an Instabox account already has it. A phone number without a country code gets the code of the country below.",
+          "country": "The country of your Instabox account."
+        }
+      },
+      "code": {
+        "title": "Enter the code",
+        "description": "Enter the code Instabox sent to {input}.",
+        "data": {
+          "code": "Code"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in to Instabox again",
+        "description": "Your Instabox sign-in has expired. Instabox sends a new code to {input}."
+      }
+    },
+    "error": {
+      "invalid_input": "That is not an e-mail address or phone number Instabox accepts.",
+      "invalid_code": "That code is not correct. Check it and try again.",
+      "cannot_connect": "Could not reach Instabox. Try again later.",
+      "phone_without_account": "There is no Instabox account for this phone number yet. Sign in with your e-mail address instead; Instabox creates the account from it."
+    },
+    "abort": {
+      "already_configured": "This Instabox account or the tracking codes are already set up.",
+      "reauth_successful": "Signed in to Instabox again.",
+      "wrong_account": "That is a different Instabox account than the one set up here."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Instabox options",
+        "menu_options": {
+          "parcels": "Parcels",
+          "settings": "Settings"
+        }
+      },
+      "parcels": {
+        "title": "Manage parcels",
+        "description": "Paste the tracking link from Instabox's SMS or e-mail, or the code at its end. The Parcel ID in the Instabox app is not a tracking code.",
+        "data": {
+          "tracking_codes": "Tracking codes"
+        }
+      },
+      "settings": {
+        "title": "Change settings",
+        "data": {
+          "delivered_filter_type": "Delivered parcels: filter by",
+          "delivered_filter_amount": "Delivered parcels: amount"
+        },
+        "data_description": {
+          "delivered_filter_type": "Show delivered parcels from the last X days, or limit to the X most recent.",
+          "delivered_filter_amount": "Number of days or parcels to show."
+        }
+      }
+    },
+    "error": {
+      "invalid_tracking_code": "That does not look like an Instabox tracking code.",
+      "parcel_id_not_tracking_code": "That is the Parcel ID from the Instabox app, not a tracking code. Use the tracking link from Instabox's SMS or e-mail."
+    }
+  },
+  "selector": {
+    "delivered_filter_type": {
+      "options": {
+        "days": "Days",
+        "parcels": "Number of parcels"
+      }
+    },
+    "country": {
+      "options": {
+        "be": "Belgium",
+        "dk": "Denmark",
+        "fi": "Finland",
+        "nl": "Netherlands",
+        "no": "Norway",
+        "se": "Sweden"
+      }
+    }
+  },
+  "services": {
+    "track_parcel": {
+      "name": "Track parcel",
+      "description": "Start tracking a parcel by its Instabox tracking code or tracking link.",
+      "fields": {
+        "tracking_code": {
+          "name": "Tracking code",
+          "description": "The tracking link from Instabox's SMS or e-mail, or the code at its end."
+        },
+        "contents": {
+          "name": "Contents",
+          "description": "What is in the parcel, in your own words. Calling this again for a tracked parcel replaces it; an empty text clears it."
+        }
+      }
+    },
+    "untrack_parcel": {
+      "name": "Untrack parcel",
+      "description": "Stop tracking a parcel by its Instabox tracking code.",
+      "fields": {
+        "tracking_code": {
+          "name": "Tracking code",
+          "description": "The Instabox tracking code to stop tracking."
+        }
+      }
+    },
+    "update_contents": {
+      "name": "Update parcel contents",
+      "description": "Set what is in a parcel, in your own words, for a tracking code. An empty text clears it.",
+      "fields": {
+        "tracking_code": {
+          "name": "Tracking code",
+          "description": "The Instabox tracking code."
+        },
+        "contents": {
+          "name": "Contents",
+          "description": "What is in the parcel, in your own words. An empty text clears it."
+        },
+        "config_entry_id": {
+          "name": "Account",
+          "description": "The Instabox entry to store it for. Only needed when more than one is set up and none lists the code yet."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_tracking_hub": {
+      "message": "Set up Instabox tracking codes first. An Instabox account finds its parcels by itself."
+    },
+    "tracking_code_required": {
+      "message": "An Instabox tracking code is required."
+    },
+    "parcel_id_not_tracking_code": {
+      "message": "That is the Parcel ID from the Instabox app, not a tracking code. Use the tracking link from Instabox's SMS or e-mail."
+    },
+    "not_loaded": {
+      "message": "Instabox is not loaded."
+    },
+    "unknown_entry": {
+      "message": "{entry_id} is not a loaded Instabox entry."
+    },
+    "update_contents_entry_required": {
+      "message": "No Instabox entry lists this code. Choose the entry to store it for."
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "parcel_registered": "A parcel was registered",
+      "parcel_status_changed": "A parcel's status changed",
+      "parcel_delivered": "A parcel was delivered",
+      "parcel_delivery_time_changed": "A parcel's expected delivery time changed",
+      "outgoing_parcel_status_changed": "A sent parcel's status changed",
+      "outgoing_parcel_delivered": "A sent parcel was delivered"
+    }
+  },
+  "entity": {
+    "button": {
+      "refresh": {
+        "name": "Refresh"
+      }
+    },
+    "calendar": {
+      "deliveries": {
+        "name": "Deliveries"
+      }
+    },
+    "sensor": {
+      "incoming_parcels": {
+        "name": "Incoming parcels",
+        "unit_of_measurement": "parcels"
+      },
+      "en_route_to_pickup_point": {
+        "name": "En route to pickup point",
+        "unit_of_measurement": "parcels"
+      },
+      "awaiting_pickup": {
+        "name": "Awaiting pickup",
+        "unit_of_measurement": "parcels"
+      },
+      "next_delivery": {
+        "name": "Next delivery"
+      },
+      "delivered_parcels": {
+        "name": "Delivered parcels",
+        "unit_of_measurement": "parcels"
+      },
+      "outgoing_parcels": {
+        "name": "Outgoing parcels",
+        "unit_of_measurement": "parcels"
+      },
+      "outgoing_delivered_parcels": {
+        "name": "Outgoing delivered parcels",
+        "unit_of_measurement": "parcels"
+      },
+      "last_update": {
+        "name": "Last successful update"
+      },
+      "parcel": {
+        "name": "Parcel {barcode}"
+      }
+    }
+  }
+}

@@ -1,0 +1,221 @@
+{
+  "title": "Instabox",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Instabox instellen",
+        "description": "Log in met je Instabox-account om je pakketten automatisch te vinden, of voeg trackingcodes met de hand toe.",
+        "menu_options": {
+          "account": "Instabox-account",
+          "tracking": "Trackingcodes"
+        }
+      },
+      "account": {
+        "title": "Inloggen bij Instabox",
+        "description": "Instabox stuurt een eenmalige code naar het e-mailadres of telefoonnummer dat je in de Instabox-app gebruikt.",
+        "data": {
+          "input": "E-mailadres of telefoonnummer",
+          "country": "Land"
+        },
+        "data_description": {
+          "input": "Je e-mailadres werkt het best: een telefoonnummer werkt pas als een Instabox-account het al heeft. Een telefoonnummer zonder landcode krijgt de landcode van het land hieronder.",
+          "country": "Het land van je Instabox-account."
+        }
+      },
+      "code": {
+        "title": "Voer de code in",
+        "description": "Voer de code in die Instabox naar {input} heeft gestuurd.",
+        "data": {
+          "code": "Code"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Opnieuw inloggen bij Instabox",
+        "description": "Je Instabox-login is verlopen. Instabox stuurt een nieuwe code naar {input}."
+      }
+    },
+    "error": {
+      "invalid_input": "Dat is geen e-mailadres of telefoonnummer dat Instabox accepteert.",
+      "invalid_code": "Die code klopt niet. Controleer hem en probeer het opnieuw.",
+      "cannot_connect": "Kan Instabox niet bereiken. Probeer het later opnieuw.",
+      "phone_without_account": "Er is nog geen Instabox-account voor dit telefoonnummer. Log in met je e-mailadres; Instabox maakt daarmee het account aan."
+    },
+    "abort": {
+      "already_configured": "Dit Instabox-account of de trackingcodes zijn al ingesteld.",
+      "reauth_successful": "Opnieuw ingelogd bij Instabox.",
+      "wrong_account": "Dat is een ander Instabox-account dan het account dat hier is ingesteld."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Instabox-opties",
+        "menu_options": {
+          "parcels": "Pakketten",
+          "settings": "Instellingen"
+        }
+      },
+      "parcels": {
+        "title": "Pakketten beheren",
+        "description": "Plak de trackinglink uit de sms of e-mail van Instabox, of de code aan het eind ervan. Het pakket-ID in de Instabox-app is geen trackingcode.",
+        "data": {
+          "tracking_codes": "Trackingcodes"
+        }
+      },
+      "settings": {
+        "title": "Instellingen wijzigen",
+        "data": {
+          "delivered_filter_type": "Bezorgde pakketten: filteren op",
+          "delivered_filter_amount": "Bezorgde pakketten: aantal"
+        },
+        "data_description": {
+          "delivered_filter_type": "Toon bezorgde pakketten van de laatste X dagen, of beperk tot de X meest recente.",
+          "delivered_filter_amount": "Aantal dagen of pakketten om te tonen."
+        }
+      }
+    },
+    "error": {
+      "invalid_tracking_code": "Dat lijkt geen Instabox-trackingcode.",
+      "parcel_id_not_tracking_code": "Dat is het pakket-ID uit de Instabox-app, geen trackingcode. Gebruik de trackinglink uit de sms of e-mail van Instabox."
+    }
+  },
+  "selector": {
+    "delivered_filter_type": {
+      "options": {
+        "days": "Dagen",
+        "parcels": "Aantal pakketten"
+      }
+    },
+    "country": {
+      "options": {
+        "be": "België",
+        "dk": "Denemarken",
+        "fi": "Finland",
+        "nl": "Nederland",
+        "no": "Noorwegen",
+        "se": "Zweden"
+      }
+    }
+  },
+  "services": {
+    "track_parcel": {
+      "name": "Pakket volgen",
+      "description": "Begin met het volgen van een pakket via de Instabox-trackingcode of -trackinglink.",
+      "fields": {
+        "tracking_code": {
+          "name": "Trackingcode",
+          "description": "De trackinglink uit de sms of e-mail van Instabox, of de code aan het eind ervan."
+        },
+        "contents": {
+          "name": "Inhoud",
+          "description": "Wat er in het pakket zit, in je eigen woorden. Opnieuw aanroepen voor een gevolgd pakket vervangt de inhoud; een lege tekst wist deze."
+        }
+      }
+    },
+    "untrack_parcel": {
+      "name": "Pakket niet meer volgen",
+      "description": "Stop met het volgen van een pakket via de Instabox-trackingcode.",
+      "fields": {
+        "tracking_code": {
+          "name": "Trackingcode",
+          "description": "De Instabox-trackingcode om niet meer te volgen."
+        }
+      }
+    },
+    "update_contents": {
+      "name": "Pakketinhoud bijwerken",
+      "description": "Stel in wat er in een pakket zit, in je eigen woorden, voor een trackingcode. Een lege tekst wist de inhoud.",
+      "fields": {
+        "tracking_code": {
+          "name": "Trackingcode",
+          "description": "De Instabox-trackingcode."
+        },
+        "contents": {
+          "name": "Inhoud",
+          "description": "Wat er in het pakket zit, in je eigen woorden. Een lege tekst wist de inhoud."
+        },
+        "config_entry_id": {
+          "name": "Account",
+          "description": "De Instabox-vermelding waarvoor de inhoud wordt opgeslagen. Alleen nodig als er meer dan één is ingesteld en geen enkele de code al kent."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_tracking_hub": {
+      "message": "Stel eerst Instabox-trackingcodes in. Een Instabox-account vindt zijn pakketten zelf."
+    },
+    "tracking_code_required": {
+      "message": "Een Instabox-trackingcode is verplicht."
+    },
+    "parcel_id_not_tracking_code": {
+      "message": "Dat is het pakket-ID uit de Instabox-app, geen trackingcode. Gebruik de trackinglink uit de sms of e-mail van Instabox."
+    },
+    "not_loaded": {
+      "message": "Instabox is niet geladen."
+    },
+    "unknown_entry": {
+      "message": "{entry_id} is geen geladen Instabox-vermelding."
+    },
+    "update_contents_entry_required": {
+      "message": "Geen enkele Instabox-vermelding kent deze code. Kies de vermelding waarvoor de inhoud wordt opgeslagen."
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "parcel_registered": "Een pakket is geregistreerd",
+      "parcel_status_changed": "De status van een pakket is gewijzigd",
+      "parcel_delivered": "Een pakket is bezorgd",
+      "parcel_delivery_time_changed": "De verwachte bezorgtijd van een pakket is gewijzigd",
+      "outgoing_parcel_status_changed": "De status van een verzonden pakket is gewijzigd",
+      "outgoing_parcel_delivered": "Een verzonden pakket is bezorgd"
+    }
+  },
+  "entity": {
+    "button": {
+      "refresh": {
+        "name": "Verversen"
+      }
+    },
+    "calendar": {
+      "deliveries": {
+        "name": "Bezorgingen"
+      }
+    },
+    "sensor": {
+      "incoming_parcels": {
+        "name": "Inkomende pakketten",
+        "unit_of_measurement": "pakketten"
+      },
+      "en_route_to_pickup_point": {
+        "name": "Onderweg naar afhaalpunt",
+        "unit_of_measurement": "pakketten"
+      },
+      "awaiting_pickup": {
+        "name": "Klaar voor afhalen",
+        "unit_of_measurement": "pakketten"
+      },
+      "next_delivery": {
+        "name": "Volgende bezorging"
+      },
+      "delivered_parcels": {
+        "name": "Bezorgde pakketten",
+        "unit_of_measurement": "pakketten"
+      },
+      "outgoing_parcels": {
+        "name": "Uitgaande pakketten",
+        "unit_of_measurement": "pakketten"
+      },
+      "outgoing_delivered_parcels": {
+        "name": "Uitgaande bezorgde pakketten",
+        "unit_of_measurement": "pakketten"
+      },
+      "last_update": {
+        "name": "Laatste succesvolle update"
+      },
+      "parcel": {
+        "name": "Pakket {barcode}"
+      }
+    }
+  }
+}
