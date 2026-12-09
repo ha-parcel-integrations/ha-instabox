@@ -36,6 +36,8 @@ from ..const import (
     IBEE_BRAND,
     IBEE_CLIENT_PLATFORM,
     PUBLIC_LOGIN_URL,
+    START_PAGE_PATHS,
+    START_PAGE_URL,
     TOKEN_REFRESH_MARGIN_SECONDS,
 )
 from ..report import warn_once
@@ -477,6 +479,20 @@ class InstaboxAccountClient:
         if not isinstance(payload, dict):
             raise InstaboxAccountError("inbox: not a JSON object")
         return payload
+
+    async def async_get_start_page(
+        self, order_type: str, token: str
+    ) -> dict[str, Any] | None:
+        """Return the order detail page the app shows, or ``None`` if there is none."""
+        path = START_PAGE_PATHS.get(order_type.upper())
+        if path is None:
+            return None
+        payload = await self._async_authed_get(
+            "start-page",
+            START_PAGE_URL.format(path=path, token=token),
+            not_found_ok=True,
+        )
+        return payload if isinstance(payload, dict) else None
 
     async def async_get_order_meta(self, token: str) -> dict[str, Any] | None:
         """Return the logged-in order router's answer for a card token, if any."""

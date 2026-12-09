@@ -30,6 +30,7 @@ from custom_components.instabox.const import (
     CARDS_ACTIVE_URL,
     CARDS_INACTIVE_URL,
     PUBLIC_LOGIN_URL,
+    START_PAGE_URL,
 )
 from tests.payloads import (
     ACCESS_TOKEN,
@@ -398,6 +399,21 @@ async def test_a_refused_signed_in_call_logs_its_reason(
     assert "status=400" in warnings[0]
     assert "Missing query param" not in warnings[0]
     assert "error.message=Missing query param" in caplog.text
+
+
+async def test_the_detail_page_uses_the_type_as_its_path(session, aioclient_mock):
+    url = START_PAGE_URL.format(path="locker-to-locker-sender", token="tok-a")
+    aioclient_mock.get(url, json={"sections": []})
+    page = await _client(session).async_get_start_page(
+        "LOCKER_TO_LOCKER_SENDER", "tok-a"
+    )
+    assert page == {"sections": []}
+    assert str(aioclient_mock.mock_calls[0][1]).startswith(url)
+
+
+async def test_a_type_without_a_detail_page_is_not_requested(session, aioclient_mock):
+    assert await _client(session).async_get_start_page("UNKNOWN", "tok-a") is None
+    assert aioclient_mock.call_count == 0
 
 
 async def test_refused_order_router_calls_warn_once_per_route(

@@ -8,6 +8,10 @@ Each inbox card is read on the tracking route, in this order:
 
 The winning token is cached per card. Inactive cards are finished parcels:
 each is resolved once and never polled again.
+
+Each card keeps a trace of what every step answered (outcomes only, never a
+token), and diagnostics adds a live read of the app's own detail page, so one
+diagnostics file shows which route, if any, can read an Instabox parcel.
 """
 
 from __future__ import annotations
@@ -31,6 +35,7 @@ from .api import InstaboxAccountClient, InstaboxAccountError, InstaboxAuthError
 from .parcels import (
     attach_card,
     card_key,
+    card_meta,
     card_token,
     iter_cards,
     normalize_card,
@@ -50,6 +55,38 @@ class _Resolved:
     card: dict
     outgoing: bool
     raw: dict[str, Any] | None
+
+
+def describe_start_page(payload: dict[str, Any]) -> dict[str, Any]:
+    """Describe the app's order detail page by its shape, never its text."""
+    sections = payload.get("sections")
+    described: list[dict[str, Any]] = []
+    journey: dict[str, Any] | None = None
+    for section in sections if isinstance(sections, list) else []:
+        if not isinstance(section, dict):
+            continue
+        content = section.get("content")
+        described.append(
+            {
+                "type": str(section.get("type")),
+                "content_keys": sorted(content)
+                if isinstance(content, dict)
+                else type(content).__name__,
+            }
+        )
+        if isinstance(content, dict) and isinstance(content.get("checkpoints"), list):
+            points = [p for p in content["checkpoints"] if isinstance(p, dict)]
+            journey = {
+                "checkpoints": len(points),
+                "checkpoint_keys": sorted({k for p in points for k in p}),
+                "icons": sorted({str(p.get("icon")) for p in points}),
+                "all_timestamped": all(p.get("timestamp") for p in points),
+            }
+    return {
+        "keys": sorted(payload),
+        "sections": described,
+        "journey": journey,
+    }
 
 
 class _TransientError(Exception):
@@ -84,6 +121,9 @@ class InstaboxAccountCoordinator(InstaboxCoordinator):
         # card key -> the one resolution of an inactive card.
         self._inactive: dict[str, _Resolved] = {}
         self._unread_polls: dict[str, int] = {}
+        # card key -> what each bridge step answered, for diagnostics.
+        self._traces: dict[str, dict[str, Any]] = {}
+        self._cards: dict[str, dict] = {}
 
     async def _async_poll(self) -> list[dict]:
         try:
@@ -103,6 +143,7 @@ class InstaboxAccountCoordinator(InstaboxCoordinator):
                 self._warn_keyless(card)
                 continue
             active_keys.add(key)
+            self._note_card(key, card, "active")
             try:
                 result = await self._async_resolve(card, outgoing, key)
             except _TransientError:
@@ -112,11 +153,13 @@ class InstaboxAccountCoordinator(InstaboxCoordinator):
             resolved.append(result)
 
         inactive_keys: set[str] = set()
+        inactive_results: set[int] = set()
         for card, outgoing in iter_cards(inactive):
             if (key := card_key(card)) is None:
                 self._warn_keyless(card)
                 continue
             inactive_keys.add(key)
+            self._note_card(key, card, "inactive")
             if (done := self._inactive.get(key)) is None:
                 try:
                     done = await self._async_resolve(card, outgoing, key)
@@ -130,6 +173,7 @@ class InstaboxAccountCoordinator(InstaboxCoordinator):
                     self._unread_polls.pop(key, None)
                 else:
                     self._unread_polls[key] = tries
+            inactive_results.add(id(done))
             resolved.append(done)
 
         self._last = {k: v for k, v in self._last.items() if k in active_keys}
@@ -138,6 +182,9 @@ class InstaboxAccountCoordinator(InstaboxCoordinator):
         self._unread_polls = {
             k: v for k, v in self._unread_polls.items() if k in inactive_keys
         }
+        seen = active_keys | inactive_keys
+        self._traces = {k: v for k, v in self._traces.items() if k in seen}
+        self._cards = {k: v for k, v in self._cards.items() if k in seen}
         self._winning = {
             k: v
             for k, v in self._winning.items()
@@ -146,7 +193,6 @@ class InstaboxAccountCoordinator(InstaboxCoordinator):
 
         zones = await self._async_zones([r.raw for r in resolved if r.raw])
         entries: list[Entry] = []
-        inactive_results = {id(r) for r in self._inactive.values()}
         for result in resolved:
             if result.raw is None:
                 parcel = normalize_card(result.card)
@@ -163,6 +209,42 @@ class InstaboxAccountCoordinator(InstaboxCoordinator):
             entries.append(Entry(parcel["barcode"], parcel, result.outgoing))
 
         return self._publish(entries, fetched=True)
+
+    def _note_card(self, key: str, card: dict, bucket: str) -> None:
+        trace = self._traces.setdefault(key, {})
+        trace["bucket"] = bucket
+        trace["type"] = card_meta(card).get("type")
+        self._cards[key] = card
+
+    async def async_card_report(self, limit: int = 10) -> list[dict[str, Any]]:
+        """Return each card's bridge trace plus a live read of its detail page.
+
+        Outcomes, key names and enum values only: never a token or display text.
+        """
+        report: list[dict[str, Any]] = []
+        for key, trace in list(self._traces.items())[:limit]:
+            card = self._cards.get(key, {})
+            token = card_token(card)
+            order_type = str(card_meta(card).get("type") or "")
+            if token is None:
+                page: Any = "no token"
+            else:
+                try:
+                    payload = await self._client.async_get_start_page(order_type, token)
+                except InstaboxAuthError:
+                    page = "sign-in rejected"
+                except InstaboxAccountError as err:
+                    page = f"refused: HTTP {err.status_code} {err.error_code}"
+                except aiohttp.ClientError as err:
+                    page = f"error: {type(err).__name__}"
+                else:
+                    page = (
+                        describe_start_page(payload)
+                        if payload is not None
+                        else "not found, or a type without a detail page"
+                    )
+            report.append({**trace, "start_page": page})
+        return report
 
     @staticmethod
     def _warn_keyless(card: dict) -> None:
@@ -206,17 +288,25 @@ class InstaboxAccountCoordinator(InstaboxCoordinator):
         return _Resolved(card, outgoing, raw)
 
     async def _async_bridge(self, card: dict, key: str) -> dict[str, Any] | None:
+        trace = self._traces.setdefault(key, {})
+        for step in ("card_token", "order_router", "order_token"):
+            trace.pop(step, None)
+        trace["read_through"] = None
+
         if (known := self._winning.get(key)) is not None:
             raw = await self._tracking.async_get_parcel(known)
             if raw is not None:
+                trace["read_through"] = "the token that worked before"
                 return raw
 
         token = card_token(card)
         if token is None:
+            trace["card_token"] = "missing"
             return None
-        raw = await self._tracking.async_get_parcel(token)
+        raw = await self._async_step(trace, "card_token", token)
         if raw is not None:
             self._win(key, token, BRIDGE_CARD_TOKEN)
+            trace["read_through"] = BRIDGE_CARD_TOKEN
             return raw
 
         try:
@@ -224,11 +314,15 @@ class InstaboxAccountCoordinator(InstaboxCoordinator):
         except InstaboxAuthError:
             raise
         except InstaboxAccountError as err:
+            trace["order_router"] = f"refused: HTTP {err.status_code} {err.error_code}"
             _LOGGER.debug("Instabox order router refused a card token: %s", err)
             return None
         order_token = meta.get("orderToken") if meta else None
         if not order_token:
-            if meta is not None:
+            if meta is None:
+                trace["order_router"] = "not found"
+            else:
+                trace["order_router"] = f"no orderToken; keys={sorted(meta)}"
                 warn_once(
                     "bridge:meta-shape",
                     "The Instabox order router answered without an orderToken."
@@ -238,10 +332,28 @@ class InstaboxAccountCoordinator(InstaboxCoordinator):
             return None
         order_token = str(order_token)
         if order_token == token:
+            trace["order_router"] = "orderToken is the card's own token"
             return None
-        raw = await self._tracking.async_get_parcel(order_token)
+        trace["order_router"] = "orderToken"
+        raw = await self._async_step(trace, "order_token", order_token)
         if raw is not None:
             self._win(key, order_token, BRIDGE_ORDER_TOKEN)
+            trace["read_through"] = BRIDGE_ORDER_TOKEN
+        return raw
+
+    async def _async_step(
+        self, trace: dict[str, Any], step: str, token: str
+    ) -> dict[str, Any] | None:
+        """Read ``token`` on the tracking route and note the outcome under ``step``."""
+        try:
+            raw = await self._tracking.async_get_parcel(token)
+        except (InstaboxTrackingError, aiohttp.ClientError) as err:
+            status = getattr(err, "status_code", None)
+            trace[step] = f"error: {type(err).__name__}" + (
+                f" HTTP {status}" if status else ""
+            )
+            raise
+        trace[step] = "found" if raw is not None else "not found"
         return raw
 
     def _win(self, key: str, token: str, bridge: str) -> None:

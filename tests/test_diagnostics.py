@@ -29,6 +29,7 @@ from .payloads import (
     mock_box,
     mock_inbox,
     order_url,
+    start_page_url,
 )
 
 
@@ -66,6 +67,10 @@ async def test_tracking_hub_diagnostics(hass, aioclient_mock):
 async def test_account_diagnostics(hass, aioclient_mock):
     mock_inbox(aioclient_mock, active=cards(receiving=[card()]))
     mock_box(aioclient_mock, box_sample())
+    aioclient_mock.get(
+        start_page_url("locker", ACTIVE_CODE),
+        json={"sections": [{"type": "titleCard", "content": {"text": "Ready"}}]},
+    )
     entry = account_entry(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
@@ -80,3 +85,24 @@ async def test_account_diagnostics(hass, aioclient_mock):
     assert result["entry_data"]["channel"] == "email"
     assert result["incoming"][0]["raw"]["account_card"]["meta"]["type"] == "locker"
     assert result["counts"]["skipped_from_fetch"] == 0
+    [report] = result["cards"]
+    assert report["bucket"] == "active"
+    assert report["read_through"] == "the card's own token"
+    assert report["start_page"]["sections"] == [
+        {"type": "titleCard", "content_keys": ["text"]}
+    ]
+    assert "Ready" not in text
+
+
+async def test_tracking_hub_diagnostics_have_no_card_report(hass):
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id=f"{DOMAIN}_tracking",
+        data={"source": "tracking"},
+        options={CONF_PARCELS: []},
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    result = await async_get_config_entry_diagnostics(hass, entry)
+    assert result["cards"] is None

@@ -8,6 +8,7 @@ from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.core import HomeAssistant
 
 from . import InstaboxConfigEntry
+from .account.coordinator import InstaboxAccountCoordinator
 from .const import CONF_SOURCE
 from .tracking.coordinator import InstaboxTrackingCoordinator
 
@@ -82,6 +83,11 @@ async def async_get_config_entry_diagnostics(
         if isinstance(coordinator, InstaboxTrackingCoordinator)
         else 0
     )
+    cards = (
+        await coordinator.async_card_report()
+        if isinstance(coordinator, InstaboxAccountCoordinator)
+        else None
+    )
     return {
         "source": entry.data.get(CONF_SOURCE),
         "entry_data": async_redact_data(dict(entry.data), TO_REDACT),
@@ -108,4 +114,7 @@ async def async_get_config_entry_diagnostics(
         "outgoing_delivered": async_redact_data(
             coordinator.delivered_outgoing, TO_REDACT
         ),
+        # Per inbox card: which list it came from, what each read step
+        # answered and the shape of the app's own detail page. No values.
+        "cards": cards,
     }

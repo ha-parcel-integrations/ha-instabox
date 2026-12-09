@@ -157,8 +157,13 @@ transient failure keeps the card's last result. An inactive card is resolved
 once it reads, and then never polled again; one the bridge cannot read is
 tried for `INACTIVE_UNREAD_POLLS` polls and then left alone (old orders may no
 longer resolve). Only a delivered one is published (in the
-delivered lists), anything else on an inactive card is over. Never call the
-server-driven detail pages: they carry no status.
+delivered lists), anything else on an inactive card is over, also while it is
+still being retried. The detail page (`/{type}/{token}/start-page`) is never
+polled: it is server-driven copy with no status enum, only a journey of
+localised checkpoints. Diagnostics reads it live, once per card (at most ten),
+and reports its shape next to each card's bridge trace (`cards`: list, step
+outcomes, section types, checkpoint keys and icons; never a token or text).
+That is how a tester's file tells us which route, if any, reads a parcel.
 
 **Read-only.** No locker change, pickup extension, booking, rating, archive,
 push registration, profile edits, password login, chat or realtime feed.

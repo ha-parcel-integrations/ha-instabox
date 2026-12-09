@@ -120,6 +120,15 @@ PUBLIC_LOGIN_URL = f"{ACCOUNT_API_BASE}/public/jwt/login"
 CARDS_ACTIVE_URL = f"{ACCOUNT_API_BASE}/jwt/cards/active"
 CARDS_INACTIVE_URL = f"{ACCOUNT_API_BASE}/jwt/cards/inactive"
 ACCOUNT_META_URL = f"{ACCOUNT_API_BASE}/meta/{{token}}"
+START_PAGE_URL = f"{ACCOUNT_API_BASE}/{{path}}/{{token}}/start-page"
+# The order detail page's path segment per card ``meta.type``.
+START_PAGE_PATHS = {
+    "HOME": "home",
+    "LOCKER": "locker",
+    "LOCKER_RETURN": "locker-return",
+    "LOCKER_TO_LOCKER_SENDER": "locker-to-locker-sender",
+    "LOCKER_TO_LOCKER_RECIPIENT": "locker-to-locker-recipient",
+}
 
 # Sent on every account call.
 IBEE_BRAND = "instabox"

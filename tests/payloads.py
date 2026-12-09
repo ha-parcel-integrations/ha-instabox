@@ -25,6 +25,7 @@ from custom_components.instabox.const import (
     META_URL,
     ORDER_URL,
     PUBLIC_LOGIN_URL,
+    START_PAGE_URL,
 )
 
 ACTIVE_CODE = "IBXTEST0001"
@@ -315,6 +316,10 @@ def mock_box(aioclient_mock, sample: dict) -> None:
 
 def mock_unknown(aioclient_mock, code: str) -> None:
     aioclient_mock.get(meta_url(code), json=not_found())
+
+
+def start_page_url(path: str, token: str) -> str:
+    return START_PAGE_URL.format(path=path, token=token)
 
 
 def account_meta_url(token: str) -> str:

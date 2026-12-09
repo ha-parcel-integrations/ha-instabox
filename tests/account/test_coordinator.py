@@ -13,7 +13,10 @@ from custom_components.instabox.account.api import (
     InstaboxAccountError,
     InstaboxAuthError,
 )
-from custom_components.instabox.account.coordinator import InstaboxAccountCoordinator
+from custom_components.instabox.account.coordinator import (
+    InstaboxAccountCoordinator,
+    describe_start_page,
+)
 from custom_components.instabox.const import (
     CONF_DELIVERED_FILTER_TYPE,
     CONF_SOURCE,
@@ -234,6 +237,87 @@ async def test_inactive_card_the_bridge_cannot_read_is_tried_again(hass, entry):
     assert [p["barcode"] for p in coordinator.delivered] == [DELIVERED_CODE]
 
 
+async def test_an_unreadable_inactive_card_is_never_published(hass, entry):
+    account = _account(cards(), cards(receiving=[card(token=DELIVERED_CODE)]))
+    coordinator = InstaboxAccountCoordinator(hass, account, _tracking({}), entry)
+    await coordinator.async_refresh()
+    assert coordinator.data == []
+    assert coordinator.delivered == []
+
+
+async def test_the_card_report_traces_every_step(hass, entry):
+    account = _account(cards(), cards(receiving=[card(token=DELIVERED_CODE)]))
+    account.async_get_order_meta = AsyncMock(
+        side_effect=InstaboxAccountError("x", status_code=403, error_code="forbidden")
+    )
+    account.async_get_start_page = AsyncMock(
+        return_value={
+            "meta": {"token": DELIVERED_CODE},
+            "sections": [
+                {"type": "titleCard", "content": {"text": "Picked up", "eta": None}},
+                {
+                    "type": "parcelJourney",
+                    "content": {
+                        "title": "Journey",
+                        "checkpoints": [
+                            {
+                                "timestamp": "2026-11-28T07:24:20Z",
+                                "description": "Picked up at Example Street",
+                                "city": "Copenhagen",
+                                "icon": "CHECKMARK",
+                            }
+                        ],
+                    },
+                },
+            ],
+        }
+    )
+    coordinator = InstaboxAccountCoordinator(hass, account, _tracking({}), entry)
+    await coordinator.async_refresh()
+
+    [report] = await coordinator.async_card_report()
+    assert report["bucket"] == "inactive"
+    assert report["card_token"] == "not found"
+    assert report["order_router"] == "refused: HTTP 403 forbidden"
+    assert report["read_through"] is None
+    page = report["start_page"]
+    assert [s["type"] for s in page["sections"]] == ["titleCard", "parcelJourney"]
+    assert page["journey"] == {
+        "checkpoints": 1,
+        "checkpoint_keys": ["city", "description", "icon", "timestamp"],
+        "icons": ["CHECKMARK"],
+        "all_timestamped": True,
+    }
+    text = str(report)
+    for value in (DELIVERED_CODE, "Picked up", "Example Street", "Copenhagen"):
+        assert value not in text
+    account.async_get_start_page.assert_awaited_once_with("locker", DELIVERED_CODE)
+
+
+async def test_the_card_report_notes_a_refused_detail_page(hass, entry):
+    account = _account(cards(receiving=[card()]))
+    account.async_get_start_page = AsyncMock(
+        side_effect=InstaboxAccountError("x", status_code=401, error_code=None)
+    )
+    tracking = _tracking({ACTIVE_CODE: box_sample(status="Collected")})
+    coordinator = InstaboxAccountCoordinator(hass, account, tracking, entry)
+    await coordinator.async_refresh()
+
+    [report] = await coordinator.async_card_report()
+    assert report["bucket"] == "active"
+    assert report["card_token"] == "found"
+    assert report["read_through"] == "the card's own token"
+    assert report["start_page"] == "refused: HTTP 401 None"
+
+
+def test_describe_start_page_without_sections():
+    assert describe_start_page({"meta": {}}) == {
+        "keys": ["meta"],
+        "sections": [],
+        "journey": None,
+    }
+
+
 async def test_an_unreadable_inactive_card_is_given_up_after_a_few_polls(hass, entry):
     account = _account(cards(), cards(receiving=[card(token=DELIVERED_CODE)]))
     tracking = _tracking({})
@@ -338,3 +422,27 @@ async def test_an_unreadable_card_warns_once_then_logs_its_recovery(
         if "inbox parcel" in r.message and "status" not in r.message
     ]
     assert levels == [logging.WARNING, logging.DEBUG, logging.INFO]
+
+
+@pytest.mark.parametrize(
+    ("reply", "expected"),
+    [
+        (InstaboxAuthError("expired"), "sign-in rejected"),
+        (aiohttp.ClientError("down"), "error: ClientError"),
+        (None, "not found, or a type without a detail page"),
+    ],
+)
+async def test_the_card_report_names_what_the_detail_page_did(
+    hass, entry, reply, expected
+):
+    account = _account(cards(receiving=[card()]))
+    account.async_get_start_page = AsyncMock(
+        side_effect=reply if isinstance(reply, BaseException) else None,
+        return_value=reply,
+    )
+    tracking = _tracking({ACTIVE_CODE: box_sample(status="Collected")})
+    coordinator = InstaboxAccountCoordinator(hass, account, tracking, entry)
+    await coordinator.async_refresh()
+
+    [report] = await coordinator.async_card_report()
+    assert report["start_page"] == expected
