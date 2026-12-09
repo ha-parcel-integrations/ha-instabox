@@ -57,7 +57,7 @@
       },
       "parcels": {
         "title": "Administrer pakker",
-        "description": "Indsæt sporingslinket fra Instabox' sms eller e-mail, eller koden i slutningen af det. Pakke-ID'et i Instabox-appen er ikke en sporingskode.",
+        "description": "Indsæt sporingslinket fra Instabox' sms eller e-mail, koden i slutningen af det, eller pakke-ID'et fra Instabox-appen.",
         "data": {
           "tracking_codes": "Sporingskoder"
         }
@@ -75,8 +75,7 @@
       }
     },
     "error": {
-      "invalid_tracking_code": "Det ligner ikke en Instabox-sporingskode.",
-      "parcel_id_not_tracking_code": "Det er pakke-ID'et fra Instabox-appen, ikke en sporingskode. Brug sporingslinket fra Instabox' sms eller e-mail."
+      "invalid_tracking_code": "Det ligner ikke en Instabox-sporingskode."
     }
   },
   "selector": {
@@ -147,9 +146,6 @@
     },
     "tracking_code_required": {
       "message": "En Instabox-sporingskode er påkrævet."
-    },
-    "parcel_id_not_tracking_code": {
-      "message": "Det er pakke-ID'et fra Instabox-appen, ikke en sporingskode. Brug sporingslinket fra Instabox' sms eller e-mail."
     },
     "not_loaded": {
       "message": "Instabox er ikke indlæst."

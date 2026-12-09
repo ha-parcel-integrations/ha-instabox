@@ -57,7 +57,7 @@
       },
       "parcels": {
         "title": "Manage parcels",
-        "description": "Paste the tracking link from Instabox's SMS or e-mail, or the code at its end. The Parcel ID in the Instabox app is not a tracking code.",
+        "description": "Paste the tracking link from Instabox's SMS or e-mail, the code at its end, or the Parcel ID from the Instabox app.",
         "data": {
           "tracking_codes": "Tracking codes"
         }
@@ -75,8 +75,7 @@
       }
     },
     "error": {
-      "invalid_tracking_code": "That does not look like an Instabox tracking code.",
-      "parcel_id_not_tracking_code": "That is the Parcel ID from the Instabox app, not a tracking code. Use the tracking link from Instabox's SMS or e-mail."
+      "invalid_tracking_code": "That does not look like an Instabox tracking code."
     }
   },
   "selector": {
@@ -147,9 +146,6 @@
     },
     "tracking_code_required": {
       "message": "An Instabox tracking code is required."
-    },
-    "parcel_id_not_tracking_code": {
-      "message": "That is the Parcel ID from the Instabox app, not a tracking code. Use the tracking link from Instabox's SMS or e-mail."
     },
     "not_loaded": {
       "message": "Instabox is not loaded."

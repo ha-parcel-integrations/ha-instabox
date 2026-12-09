@@ -86,7 +86,32 @@ async def test_delivery_without_conspectus_warns_and_reads_the_payload(
 
 async def test_unknown_code_is_none(client, aioclient_mock):
     aioclient_mock.get(meta_url(CODE), json=not_found())
+    aioclient_mock.get(box_url(CODE), status=404)
     assert await client.async_get_parcel(CODE) is None
+
+
+async def test_a_locker_order_the_router_does_not_know_is_read_directly(
+    client, aioclient_mock, caplog
+):
+    sample = box_sample(status="PickedUp")
+    aioclient_mock.get(meta_url(CODE), json=not_found())
+    aioclient_mock.get(box_url(CODE), json=sample)
+    with caplog.at_level(logging.WARNING):
+        first = await client.async_get_parcel(CODE)
+        second = await client.async_get_parcel(CODE)
+
+    assert first == second == sample
+    # The router is asked once; later polls go straight to the locker route.
+    assert [str(call[1]) for call in aioclient_mock.mock_calls].count(
+        meta_url(CODE)
+    ) == 1
+    assert "did not route this order" not in caplog.text
+
+    client.forget(CODE)
+    await client.async_get_parcel(CODE)
+    assert [str(call[1]) for call in aioclient_mock.mock_calls].count(
+        meta_url(CODE)
+    ) == 2
 
 
 async def test_box_404_is_none(client, aioclient_mock):
@@ -132,6 +157,7 @@ async def test_failed_envelope_without_code_raises(client, aioclient_mock):
 
 async def test_hollow_envelope_is_pending(client, aioclient_mock, caplog):
     aioclient_mock.get(meta_url(CODE), json=envelope(None))
+    aioclient_mock.get(box_url(CODE), status=404)
     with caplog.at_level(logging.WARNING):
         assert await client.async_get_parcel(CODE) is None
     assert "no payload" in caplog.text

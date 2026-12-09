@@ -57,7 +57,7 @@
       },
       "parcels": {
         "title": "Pakketten beheren",
-        "description": "Plak de trackinglink uit de sms of e-mail van Instabox, of de code aan het eind ervan. Het pakket-ID in de Instabox-app is geen trackingcode.",
+        "description": "Plak de trackinglink uit de sms of e-mail van Instabox, de code aan het eind ervan, of het pakket-ID uit de Instabox-app.",
         "data": {
           "tracking_codes": "Trackingcodes"
         }
@@ -75,8 +75,7 @@
       }
     },
     "error": {
-      "invalid_tracking_code": "Dat lijkt geen Instabox-trackingcode.",
-      "parcel_id_not_tracking_code": "Dat is het pakket-ID uit de Instabox-app, geen trackingcode. Gebruik de trackinglink uit de sms of e-mail van Instabox."
+      "invalid_tracking_code": "Dat lijkt geen Instabox-trackingcode."
     }
   },
   "selector": {
@@ -147,9 +146,6 @@
     },
     "tracking_code_required": {
       "message": "Een Instabox-trackingcode is verplicht."
-    },
-    "parcel_id_not_tracking_code": {
-      "message": "Dat is het pakket-ID uit de Instabox-app, geen trackingcode. Gebruik de trackinglink uit de sms of e-mail van Instabox."
     },
     "not_loaded": {
       "message": "Instabox is niet geladen."

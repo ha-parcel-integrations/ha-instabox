@@ -166,13 +166,20 @@ async def test_track_parcel_takes_a_tracking_link(hass):
     assert entry.options[CONF_PARCELS] == [{CONF_TRACKING_CODE: "ABC123"}]
 
 
-async def test_track_parcel_refuses_the_parcel_id(hass):
-    await _setup(hass)
-    with pytest.raises(ServiceValidationError) as err:
+async def test_track_parcel_takes_the_parcel_id(hass):
+    entry = await _setup(hass)
+    with patch(
+        "custom_components.instabox.tracking.api.InstaboxTrackingClient.async_get_parcel",
+        new=AsyncMock(return_value=_SAMPLE),
+    ):
         await hass.services.async_call(
-            DOMAIN, "track_parcel", {CONF_TRACKING_CODE: "HS12345678901"}, blocking=True
+            DOMAIN,
+            "track_parcel",
+            {CONF_TRACKING_CODE: "hs123456789012"},
+            blocking=True,
         )
-    assert err.value.translation_key == "parcel_id_not_tracking_code"
+        await hass.async_block_till_done()
+    assert entry.options[CONF_PARCELS] == [{CONF_TRACKING_CODE: "HS123456789012"}]
 
 
 async def test_tracking_services_need_the_tracking_hub(hass, aioclient_mock):

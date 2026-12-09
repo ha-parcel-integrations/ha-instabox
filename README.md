@@ -55,7 +55,7 @@ A custom Home Assistant integration that tracks your [Instabox](https://instabox
 
 - Home Assistant 2025.12 or newer
 - For the account: the e-mail address or phone number of your Instabox account, and access to it to receive the one-time code
-- For tracking codes: the tracking link from Instabox's SMS or e-mail. The **Parcel ID** shown in the Instabox app is a different number and does not work
+- For tracking codes: the tracking link from Instabox's SMS or e-mail, or the **Parcel ID** shown in the Instabox app
 
 <!-- ha-marketplace:exclude-start -->
 ## Installation
@@ -204,7 +204,7 @@ logger:
 
 ## Troubleshooting
 
-- **A tracked parcel shows `unknown`**: Instabox does not know the code yet, or it is not a tracking code. Use the link from Instabox's SMS or e-mail; the Parcel ID from the app is refused.
+- **A tracked parcel shows `unknown`**: Instabox does not know the code yet, or it is not a tracking code. Check the code against the link from Instabox's SMS or e-mail, or the Parcel ID in the app.
 - **An account parcel shows `unknown`**: its status could not be read. The log has a WARNING about it; please report it in the help wanted issues.
 - **A WARNING asks you to report something**: please [open an issue](https://github.com/ha-parcel-integrations/ha-instabox/issues/new?template=unrecognised_status.yml) with the logged lines. They contain field names and types, never your personal data.
 - **Home Assistant asks you to sign in again**: Instabox ended the session. Open the repair and enter the new code Instabox sends you.

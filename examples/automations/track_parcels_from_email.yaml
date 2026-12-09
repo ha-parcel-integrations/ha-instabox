@@ -37,8 +37,7 @@ variables:
   # Instabox codes have no fixed prefix or length, so matching them as bare
   # text would hit every order number in the mail. Anchor on the tracking
   # link Instabox sends instead; `instabox.track_parcel` takes the whole link
-  # and reads the code from it. The "Parcel ID" in a mail is not a tracking
-  # code and is not matched.
+  # and reads the code from it.
   instabox_codes: >-
     {{ content | regex_findall('https?://track[.]instabox[.]com/[0-9A-Za-z/_-]+')
        | unique | list }}
@@ -80,7 +79,7 @@ actions:
             Below is an e-mail. Determine whether it contains an Instabox
             parcel tracking link. Return the whole link that starts with
             https://track.instabox.com/. Never return an order, customer or
-            invoice number, or a "Parcel ID". If the
+            invoice number. If the
             mail is from a different carrier, answer 'other'. When in
             doubt: 'none'.
 

@@ -86,7 +86,7 @@ Instabox codes have no fixed prefix or length, so the regex matches the tracking
 https?://track[.]instabox[.]com/[0-9A-Za-z/_-]+
 ```
 
-`instabox.track_parcel` accepts the whole link (with or without the language part, such as `/sv/`) and reads the code from it. The **Parcel ID** some mails and the Instabox app show is a different number; the integration refuses it, so it is not matched here either.
+`instabox.track_parcel` accepts the whole link (with or without the language part, such as `/sv/`) and reads the code from it.
 
 ### Design notes
 

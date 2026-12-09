@@ -270,16 +270,17 @@ async def test_tracking_options_menu_and_parcels(hass):
     ]
 
 
-async def test_parcel_id_is_refused(hass):
+async def test_the_parcel_id_is_accepted(hass):
     entry = tracking_entry(hass)
     result = await hass.config_entries.options.async_init(entry.entry_id)
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {"next_step_id": "parcels"}
     )
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {"tracking_codes": ["hs12345678901"]}
+        result["flow_id"], {"tracking_codes": ["hs123456789012"]}
     )
-    assert result["errors"] == {"base": "parcel_id_not_tracking_code"}
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.options[CONF_PARCELS] == [{"tracking_code": "HS123456789012"}]
 
 
 async def test_invalid_code_is_refused(hass):

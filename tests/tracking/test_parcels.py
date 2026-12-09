@@ -8,7 +8,6 @@ import pytest
 from custom_components.instabox.const import ParcelStatus
 from custom_components.instabox.tracking.parcels import (
     is_outgoing,
-    is_parcel_id,
     map_parcel_status,
     normalize_parcel,
     normalize_tracking_code,
@@ -303,8 +302,13 @@ def test_missing_meta_guesses_from_the_shape(caplog):
     del sample["meta"]
     with caplog.at_level(logging.WARNING):
         assert normalize_parcel(sample)["status"] is ParcelStatus.REGISTERED
-    assert "guessed_type=BOX" in caplog.text
-    assert order_type(delivery_sample() | {"meta": None}) == "DELIVERY"
+    # A locker order without the router is normal for Instabox: no warning.
+    assert "guessed_type" not in caplog.text
+    delivery = delivery_sample() | {"meta": None}
+    assert order_type(delivery) == "DELIVERY"
+    with caplog.at_level(logging.WARNING):
+        normalize_parcel(delivery)
+    assert "guessed_type=DELIVERY" in caplog.text
 
 
 # --- helpers ------------------------------------------------------------------
@@ -357,9 +361,7 @@ def test_normalize_tracking_code(value, expected):
     assert normalize_tracking_code(value) == expected
 
 
-def test_parcel_id_is_never_a_tracking_code():
-    assert is_parcel_id("HS12345678901") is True
-    assert valid_tracking_code("HS12345678901") is False
-    assert is_parcel_id("ABC123XYZ") is False
+def test_every_non_empty_code_is_valid():
+    assert valid_tracking_code("HS123456789012") is True
     assert valid_tracking_code("ABC123XYZ") is True
     assert valid_tracking_code("") is False

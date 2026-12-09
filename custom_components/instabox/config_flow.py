@@ -57,7 +57,7 @@ from .const import (
     SOURCE_ACCOUNT,
     SOURCE_TRACKING,
 )
-from .tracking.parcels import is_parcel_id, normalize_tracking_code, valid_tracking_code
+from .tracking.parcels import normalize_tracking_code, valid_tracking_code
 
 CONF_CODE = "code"
 TRACKING_TITLE = "Instabox (tracking codes)"
@@ -342,9 +342,7 @@ class InstaboxOptionsFlowHandler(OptionsFlow):
         errors: dict[str, str] = {}
         if user_input is not None:
             codes = _clean_tracking_codes(user_input.get("tracking_codes"))
-            if any(is_parcel_id(code) for code in codes):
-                errors["base"] = "parcel_id_not_tracking_code"
-            elif any(not valid_tracking_code(code) for code in codes):
+            if any(not valid_tracking_code(code) for code in codes):
                 errors["base"] = "invalid_tracking_code"
             else:
                 return self.async_create_entry(

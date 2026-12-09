@@ -57,7 +57,7 @@
       },
       "parcels": {
         "title": "Hantera paket",
-        "description": "Klistra in spårningslänken från Instabox sms eller e-post, eller koden i slutet av den. Paket-ID:t i Instabox-appen är ingen spårningskod.",
+        "description": "Klistra in spårningslänken från Instabox sms eller e-post, koden i slutet av den, eller paket-ID:t från Instabox-appen.",
         "data": {
           "tracking_codes": "Spårningskoder"
         }
@@ -75,8 +75,7 @@
       }
     },
     "error": {
-      "invalid_tracking_code": "Det ser inte ut som en Instabox-spårningskod.",
-      "parcel_id_not_tracking_code": "Det är paket-ID:t från Instabox-appen, ingen spårningskod. Använd spårningslänken från Instabox sms eller e-post."
+      "invalid_tracking_code": "Det ser inte ut som en Instabox-spårningskod."
     }
   },
   "selector": {
@@ -147,9 +146,6 @@
     },
     "tracking_code_required": {
       "message": "En Instabox-spårningskod krävs."
-    },
-    "parcel_id_not_tracking_code": {
-      "message": "Det är paket-ID:t från Instabox-appen, ingen spårningskod. Använd spårningslänken från Instabox sms eller e-post."
     },
     "not_loaded": {
       "message": "Instabox är inte laddat."

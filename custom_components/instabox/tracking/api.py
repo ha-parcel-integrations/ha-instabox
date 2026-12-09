@@ -73,18 +73,28 @@ class InstaboxTrackingClient:
         # An order does not change type, so the router runs once per code and
         # every later poll is a single request.
         self._meta_cache: dict[str, dict[str, Any]] = {}
+        # Codes the router does not know but the locker route serves.
+        self._box_only: set[str] = set()
 
     def forget(self, tracking_code: str) -> None:
         """Drop a code's cached routing, so a re-added parcel is re-routed."""
         self._meta_cache.pop(tracking_code, None)
+        self._box_only.discard(tracking_code)
 
     async def async_get_parcel(self, tracking_code: str) -> dict[str, Any] | None:
         """Fetch one order, or ``None`` when the code is unknown."""
+        if tracking_code in self._box_only:
+            return await self._async_get_box(tracking_code)
         meta = self._meta_cache.get(tracking_code)
         if meta is None:
             meta = await self._async_get_meta(tracking_code)
             if meta is None:
-                return None
+                # Instabox locker orders are unknown to the router but served
+                # on the locker route, so not-found there is not the last word.
+                box = await self._async_get_box(tracking_code)
+                if box is not None:
+                    self._box_only.add(tracking_code)
+                return box
             self._meta_cache[tracking_code] = meta
 
         order_type = meta.get("type")

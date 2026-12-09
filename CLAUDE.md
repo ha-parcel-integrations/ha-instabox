@@ -92,10 +92,9 @@ one-shot WARNINGs and the types-only structure dump), and the platforms.
 - **The tracking code is the token from the tracking link.** The input takes
   a full `track.instabox.com/<lang>/<TOKEN>` link (or `/<TOKEN>`) and reads the
   token; anything else is trimmed and upper-cased. The app's "Parcel ID"
-  (`HS` + 11 digits) is **refused** in the options flow and both services: it
-  never resolves, and enumerating towards a token is out of scope. That one
-  targeted refusal is a deliberate exception to the "no format check" rule
-  below; do not grow it into a format regex.
+  (`HS` + 12 digits, or `AI…`) **is** the order token: it is the inbox card's
+  `meta.token` and resolves on `/box/{token}`. No input is refused for its
+  format.
 - **Access codes never reach `raw`.** `tracking/parcels.scrub` drops
   `identification`, `identificationAtLocker`, `deliveryPinCode`,
   `entryAccessCode` and `doorCode` at any depth. `raw` is otherwise the full

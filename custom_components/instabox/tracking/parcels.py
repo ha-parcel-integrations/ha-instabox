@@ -160,12 +160,6 @@ _ACCESS_CODE_KEYS = frozenset(
     }
 )
 
-# The "Parcel ID" the app shows next to an order: a separate reference that the
-# tracking route does not take, so accepting it would track a parcel that can
-# never resolve.
-_PARCEL_ID = re.compile(r"HS\d{11}")
-
-
 # --- Tracking-code input -----------------------------------------------------
 
 
@@ -195,18 +189,13 @@ def _is_language(segment: str) -> bool:
     return bool(re.fullmatch(r"[a-z]{2}(-[a-z]{2})?", segment, re.IGNORECASE))
 
 
-def is_parcel_id(code: str) -> bool:
-    """Whether ``code`` is the app's "Parcel ID" rather than a tracking code."""
-    return bool(_PARCEL_ID.fullmatch(code))
-
-
 def valid_tracking_code(code: str) -> bool:
-    """Accept every non-empty code except the "Parcel ID".
+    """Accept every non-empty code.
 
-    No format check beyond that: a wrong code simply shows as pending, which
-    is cheaper than a too-strict pattern rejecting a real one.
+    No format check: a wrong code simply shows as pending, which is cheaper
+    than a too-strict pattern rejecting a real one.
     """
-    return bool(code) and not is_parcel_id(code)
+    return bool(code)
 
 
 # --- One-shot reports --------------------------------------------------------
@@ -236,13 +225,15 @@ def _warn_unverified_shapes(order: str, raw: dict) -> None:
 
     meta = raw.get("meta")
     if not isinstance(meta, dict) or not meta.get("type"):
-        warn_once(
-            "meta:missing",
-            "Instabox did not route this order — the order type was guessed "
-            "from the payload's shape."
-            "\n  guessed_type=%s → the status vocabulary may be the wrong one",
-            order,
-        )
+        # A locker order read without the router is the normal Instabox case.
+        if order != ORDER_TYPE_BOX:
+            warn_once(
+                "meta:missing",
+                "Instabox did not route this order — the order type was guessed "
+                "from the payload's shape."
+                "\n  guessed_type=%s → the status vocabulary may be the wrong one",
+                order,
+            )
     elif meta.get("brand") and meta.get("brand") != OWN_BRAND:
         warn_once(
             "brand:other",

@@ -316,6 +316,7 @@ def mock_box(aioclient_mock, sample: dict) -> None:
 
 def mock_unknown(aioclient_mock, code: str) -> None:
     aioclient_mock.get(meta_url(code), json=not_found())
+    aioclient_mock.get(box_url(code), status=404)
 
 
 def start_page_url(path: str, token: str) -> str:

@@ -25,7 +25,7 @@ from .const import (
     SOURCE_TRACKING,
 )
 from .contents import ContentsStore, normalize_code
-from .tracking.parcels import is_parcel_id, normalize_tracking_code
+from .tracking.parcels import normalize_tracking_code
 
 SERVICE_TRACK_PARCEL = "track_parcel"
 SERVICE_UNTRACK_PARCEL = "untrack_parcel"
@@ -67,8 +67,6 @@ def _tracking_code(call: ServiceCall) -> str:
     code = normalize_tracking_code(call.data[CONF_TRACKING_CODE])
     if not code:
         raise _error("tracking_code_required")
-    if is_parcel_id(code):
-        raise _error("parcel_id_not_tracking_code")
     return code
 
 
