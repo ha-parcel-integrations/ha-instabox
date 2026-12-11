@@ -1,6 +1,6 @@
 """Tests for the shared coordinator: polling tiers, lists, contents and events."""
 
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
@@ -22,6 +22,7 @@ from custom_components.instabox.const import (
     ParcelStatus,
 )
 from custom_components.instabox.coordinator import (
+    _ANCHOR_SLACK,
     Entry,
     InstaboxCoordinator,
     _hottest_tier_minutes,
@@ -132,9 +133,9 @@ def test_next_interval():
     interval = _next_update_interval(noon, MID_INTERVAL_MINUTES, "x")
     assert timedelta(minutes=45) <= interval < timedelta(minutes=45 + STAGGER_MINUTES)
     night = datetime(2026, 4, 29, 2, tzinfo=TZ)
-    assert _next_update_interval(night, 15, "x") == timedelta(hours=4)
+    assert _next_update_interval(night, 15, "x") == timedelta(hours=4) + _ANCHOR_SLACK
     late = datetime(2026, 4, 29, 23, 50, tzinfo=TZ)
-    assert _next_update_interval(late, 45, "x") == timedelta(minutes=10)
+    assert _next_update_interval(late, 45, "x") == timedelta(minutes=10) + _ANCHOR_SLACK
 
 
 # --- publishing -------------------------------------------------------------------
@@ -245,3 +246,16 @@ async def test_failed_poll_reschedules_at_daytime_cadence(hass, coordinator):
 async def test_base_poll_is_abstract(hass, entry):
     with pytest.raises(NotImplementedError):
         await InstaboxCoordinator(hass, entry)._async_poll()
+
+
+def test_a_poll_just_before_an_anchor_does_not_loop():
+    # Home Assistant can fire the anchor poll up to a second early; its
+    # follow-up must still land past the anchor, not a moment later.
+    for anchor in (
+        datetime(2026, 1, 2, 0, 0, tzinfo=UTC),
+        datetime(2026, 1, 2, 6, 0, tzinfo=UTC),
+    ):
+        early = anchor - timedelta(milliseconds=500)
+        interval = _next_update_interval(early, HOT_INTERVAL_MINUTES, "entry-1")
+        assert interval is not None
+        assert early + interval - timedelta(seconds=1) > anchor
