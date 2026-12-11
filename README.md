@@ -16,8 +16,8 @@ A custom Home Assistant integration that tracks your [Instabox](https://instabox
 - **Instabox account**: sign in with the e-mail address or phone number you use in the Instabox app and a one-time code. Your parcels show up by themselves, both the ones you receive and the ones you send.
 - **Tracking codes**: no account. Paste the tracking link from Instabox's SMS or e-mail, or the code at its end.
 
-> [!WARNING]
-> **Beta (1.0.0b3), not yet confirmed on a real Instabox parcel.** The integration is built on the tracking service Instabox shares with its sister brands, where it works. Signing in to an Instabox account works, but no account with parcels in it and no Instabox tracking code has been tried with it yet. Wherever it meets something it has not seen, it writes a WARNING to the Home Assistant log with a link to report it. If you have Instabox parcels, please try it and tell us what you see in the [help wanted issues](https://github.com/ha-parcel-integrations/ha-instabox/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22).
+> [!NOTE]
+> Signing in and reading the parcels in an Instabox account are confirmed on a real account. A few things have not been seen on an Instabox parcel yet, such as a parcel you send. Wherever the integration meets one, it writes a WARNING to the Home Assistant log with a link to report it. See the [help wanted issues](https://github.com/ha-parcel-integrations/ha-instabox/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22).
 
 ## Contents
 

@@ -51,14 +51,14 @@ you act in one of these areas:
 
 ## Carrier-specific notes
 
-**Pre-1.0, built before any real Instabox parcel or login was seen.** The
-tracking route, its payload and both status maps are the ones the shared
-backend serves for Instabox's sister brands, where they are confirmed; the
-login and inbox field names are read from the Instabox app. Everything that
-has not been seen on an Instabox parcel logs a one-shot WARNING through
-`report.warn_once` (keys and types only, never values), and the four open
-questions are help-wanted issues. Do not remove a WARNING until a real report
-answers it.
+**Login, inbox and the locker payload are confirmed on a real Danish
+account.** The tracking route and both status maps are the ones the shared
+backend serves for Instabox's sister brands; the login and inbox field names
+are read from the Instabox app. What has not been seen on an Instabox parcel
+(a sent parcel, the order-router bridge, the window and pickup point) still
+logs a one-shot WARNING through `report.warn_once` (keys and types only, never
+values), and the open questions are help-wanted issues. Do not remove a
+WARNING until a real report answers it.
 
 **Layout.** `tracking/` (keyless client, both status maps, `normalize_parcel`,
 the tracking-code input, the hub's coordinator) and `account/` (login, token
