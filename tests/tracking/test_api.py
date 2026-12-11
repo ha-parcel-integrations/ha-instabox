@@ -90,6 +90,25 @@ async def test_unknown_code_is_none(client, aioclient_mock):
     assert await client.async_get_parcel(CODE) is None
 
 
+@pytest.mark.parametrize("status", [400, 403, 410])
+async def test_unknown_code_refused_by_the_locker_route_stays_pending(
+    client, aioclient_mock, status
+):
+    aioclient_mock.get(meta_url(CODE), json=not_found())
+    aioclient_mock.get(box_url(CODE), status=status)
+    assert await client.async_get_parcel(CODE) is None
+
+
+@pytest.mark.parametrize("status", [429, 500])
+async def test_unknown_code_still_raises_on_a_locker_route_outage(
+    client, aioclient_mock, status
+):
+    aioclient_mock.get(meta_url(CODE), json=not_found())
+    aioclient_mock.get(box_url(CODE), status=status)
+    with pytest.raises(InstaboxTrackingError):
+        await client.async_get_parcel(CODE)
+
+
 async def test_a_locker_order_the_router_does_not_know_is_read_directly(
     client, aioclient_mock, caplog
 ):

@@ -91,7 +91,7 @@ class InstaboxTrackingClient:
             if meta is None:
                 # Instabox locker orders are unknown to the router but served
                 # on the locker route, so not-found there is not the last word.
-                box = await self._async_get_box(tracking_code)
+                box = await self._async_get_box(tracking_code, fallback=True)
                 if box is not None:
                     self._box_only.add(tracking_code)
                 return box
@@ -124,10 +124,26 @@ class InstaboxTrackingClient:
         body = await self._async_get_json(META_URL.format(tracking_code=tracking_code))
         return self._unwrap(body)
 
-    async def _async_get_box(self, tracking_code: str) -> dict[str, Any] | None:
-        body = await self._async_get_json(
-            BOX_URL.format(tracking_code=tracking_code), not_found_status=404
-        )
+    async def _async_get_box(
+        self, tracking_code: str, *, fallback: bool = False
+    ) -> dict[str, Any] | None:
+        try:
+            body = await self._async_get_json(
+                BOX_URL.format(tracking_code=tracking_code), not_found_status=404
+            )
+        except InstaboxTrackingError as err:
+            # A code the router does not know may be mistyped or not handed
+            # over yet: only a 404 from /box is confirmed, so any other refusal
+            # keeps it pending instead of failing the poll.
+            status = err.status_code
+            if (
+                fallback
+                and status is not None
+                and 400 <= status < 500
+                and status != 429
+            ):
+                return None
+            raise
         if body is None:
             return None
         if not isinstance(body, dict):

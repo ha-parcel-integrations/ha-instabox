@@ -89,6 +89,9 @@ one-shot WARNINGs and the types-only structure dump), and the platforms.
 - **Never surface `meta.system` or `meta.brand`.** `carrier` is the literal
   `"Instabox"`. A brand other than Instabox only logs a WARNING, without the
   value.
+- **A code the router does not know falls back to `/box`**, where only a 404
+  is confirmed: any other 4xx there (not 429) keeps the code pending instead of
+  failing the poll. A code known to be a locker order stays strict.
 - **The tracking code is the token from the tracking link.** The input takes
   a full `track.instabox.com/<lang>/<TOKEN>` link (or `/<TOKEN>`) and reads the
   token; anything else is trimmed and upper-cased. The app's "Parcel ID"
@@ -150,7 +153,8 @@ password login.
 order router; else the card is published as `unknown` with `raw_status` = the
 first badge's `type` and `raw` = the card. **Card or badge text is never mapped
 to a status**: it is localised display copy. The winning token is cached per
-`meta.id`, and each bridge that works logs one WARNING so a tester reports it.
+`meta.id`. The card's own token is the confirmed route and stays quiet; the
+order router still logs one WARNING when it wins, so a tester reports it.
 A tracking-route parcel carries its card under `raw["account_card"]`. A
 transient failure keeps the card's last result. An inactive card is resolved
 once it reads, and then never polled again; one the bridge cannot read is
