@@ -358,6 +358,9 @@ class InstaboxAccountCoordinator(InstaboxCoordinator):
 
     def _win(self, key: str, token: str, bridge: str) -> None:
         self._winning[key] = token
+        if bridge == BRIDGE_CARD_TOKEN:
+            # Confirmed on a real account; only the order router is still unseen.
+            return
         warn_once(
             f"bridge:{bridge}",
             "Instabox read a parcel in your account through %s. That route has "

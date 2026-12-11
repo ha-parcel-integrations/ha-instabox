@@ -107,7 +107,8 @@ async def test_bridge_one_uses_the_card_token_and_caches_it(hass, entry, caplog)
         await coordinator.async_refresh()
 
     account.async_get_order_meta.assert_not_called()
-    assert caplog.text.count("through the card's own token") == 1
+    # The card's own token is the confirmed route, so it no longer asks for a report.
+    assert "through the card's own token" not in caplog.text
 
 
 async def test_bridge_two_uses_the_order_routers_token(hass, entry, caplog):
