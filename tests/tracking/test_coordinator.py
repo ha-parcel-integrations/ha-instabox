@@ -111,6 +111,47 @@ async def test_a_failure_keeps_the_last_payload_and_logs_once(hass, caplog):
     assert "recovered" in caplog.text
 
 
+async def test_a_failed_first_fetch_keeps_the_parcel_and_the_polling(hass):
+    """A delivered parcel next to it must not let polling stop."""
+    entry = _entry(hass, DELIVERED_CODE, ACTIVE_CODE)
+    replies = {
+        DELIVERED_CODE: collected_sample(),
+        ACTIVE_CODE: InstaboxTrackingError("HTTP 500", status_code=500),
+    }
+    coordinator = InstaboxTrackingCoordinator(hass, _client(replies), entry)
+
+    # The second poll skips the delivered parcel, so every fetch in it fails.
+    for _ in range(2):
+        data = await coordinator._async_update_data()
+
+        assert [parcel["barcode"] for parcel in data] == [ACTIVE_CODE]
+        assert data[0]["status"] == ParcelStatus.UNKNOWN
+        assert coordinator.update_interval is not None
+
+
+async def test_a_failed_first_fetch_does_not_fake_a_delivery(hass):
+    """After a restart, a parcel delivered long ago may fail its first fetch."""
+    entry = _entry(hass, ACTIVE_CODE, DELIVERED_CODE)
+    replies = {
+        ACTIVE_CODE: box_sample(),
+        DELIVERED_CODE: InstaboxTrackingError("HTTP 500", status_code=500),
+    }
+    coordinator = InstaboxTrackingCoordinator(hass, _client(replies), entry)
+
+    fired = []
+    for suffix in ("parcel_registered", "parcel_status_changed", "parcel_delivered"):
+        hass.bus.async_listen(f"{DOMAIN}_{suffix}", lambda e: fired.append(e))
+
+    await coordinator._async_update_data()
+    await coordinator._async_update_data()
+    replies[DELIVERED_CODE] = collected_sample()
+    await coordinator._async_update_data()
+    await hass.async_block_till_done()
+
+    assert len(coordinator.delivered) == 1
+    assert fired == []
+
+
 async def test_everything_failing_fails_the_poll(hass):
     entry = _entry(hass, ACTIVE_CODE)
     client = _client({ACTIVE_CODE: aiohttp.ClientError("down")})

@@ -138,6 +138,13 @@ class InstaboxTrackingCoordinator(InstaboxCoordinator):
         if to_fetch and errors == len(to_fetch) and not raws:
             raise UpdateFailed("Instabox unreachable for all tracked parcels")
 
+        # A parcel that has never been fetched successfully still needs its
+        # place in the data: without it the sensor is dropped from the registry
+        # and polling can stop before the parcel is ever retried.
+        never_fetched = {code for code in to_fetch if code not in raws}
+        for code in never_fetched:
+            raws[code] = {"token": code}
+
         zones = await self._async_zones(list(raws.values()))
         entries = [
             Entry(code, normalize_parcel(raw, zones=zones), is_outgoing(raw))
@@ -146,4 +153,8 @@ class InstaboxTrackingCoordinator(InstaboxCoordinator):
         self._delivered_codes = {
             entry.code for entry in entries if entry.parcel["delivered"]
         }
-        return self._publish(entries, fetched=not to_fetch or errors < len(to_fetch))
+        return self._publish(
+            entries,
+            fetched=not to_fetch or errors < len(to_fetch),
+            never_fetched=never_fetched,
+        )

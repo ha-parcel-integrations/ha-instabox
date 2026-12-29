@@ -7,6 +7,7 @@ sensors, the calendar and the bus events do not care where a parcel came from.
 
 from __future__ import annotations
 
+from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta, tzinfo
 import hashlib
@@ -249,7 +250,13 @@ class InstaboxCoordinator(DataUpdateCoordinator[list[dict]]):
     async def _async_poll(self) -> list[dict]:
         raise NotImplementedError
 
-    def _publish(self, entries: list[Entry], *, fetched: bool) -> list[dict]:
+    def _publish(
+        self,
+        entries: list[Entry],
+        *,
+        fetched: bool,
+        never_fetched: Collection[str] = (),
+    ) -> list[dict]:
         """Overlay contents, split, sort, fire events and schedule the next poll.
 
         ``fetched`` says whether anything came from the carrier this poll, so a
@@ -280,9 +287,19 @@ class InstaboxCoordinator(DataUpdateCoordinator[list[dict]]):
         )
 
         # Events and remembered state cover every parcel; the retention option
-        # only limits what the delivered sensors show.
-        combined_in = active_in + delivered_in
-        combined_out = self.outgoing + delivered_out
+        # only limits what the delivered sensors show. A never-fetched parcel
+        # stays out: its placeholder status is not the carrier's, and the first
+        # real one would otherwise fire as a change or a delivery.
+        combined_in = [
+            parcel
+            for parcel in active_in + delivered_in
+            if self._parcel_codes[id(parcel)] not in never_fetched
+        ]
+        combined_out = [
+            parcel
+            for parcel in self.outgoing + delivered_out
+            if self._parcel_codes[id(parcel)] not in never_fetched
+        ]
         self._fire_change_events(combined_in)
         self._fire_outgoing_change_events(combined_out)
         self._known_state = _status_map(combined_in)
