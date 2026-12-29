@@ -111,6 +111,31 @@ async def test_a_failure_keeps_the_last_payload_and_logs_once(hass, caplog):
     assert "recovered" in caplog.text
 
 
+async def test_the_full_code_is_never_logged(hass, caplog):
+    """The code alone opens the order, and logs get pasted into public issues."""
+    entry = _entry(hass, ACTIVE_CODE, OTHER_CODE)
+    replies = {
+        ACTIVE_CODE: aiohttp.ClientError(f"url='https://example.test/{ACTIVE_CODE}'"),
+        OTHER_CODE: box_sample(OTHER_CODE),
+    }
+    coordinator = InstaboxTrackingCoordinator(hass, _client(replies), entry)
+    with caplog.at_level(logging.DEBUG, logger="custom_components.instabox"):
+        await coordinator.async_refresh()
+        await coordinator.async_refresh()
+        replies[ACTIVE_CODE] = box_sample()
+        await coordinator.async_refresh()
+
+    messages = [
+        r.getMessage()
+        for r in caplog.records
+        if r.name.startswith("custom_components.instabox")
+        and "Instabox fetch" in r.getMessage()
+    ]
+    assert len(messages) == 3
+    assert all(ACTIVE_CODE[-4:] in message for message in messages)
+    assert not any(ACTIVE_CODE in message for message in messages)
+
+
 async def test_a_failed_first_fetch_keeps_the_parcel_and_the_polling(hass):
     """A delivered parcel next to it must not let polling stop."""
     entry = _entry(hass, DELIVERED_CODE, ACTIVE_CODE)

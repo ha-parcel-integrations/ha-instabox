@@ -23,6 +23,11 @@ BACKOFF_BASE_SECONDS = 60
 BACKOFF_CAP_SECONDS = 3600
 
 
+def _short(code: str) -> str:
+    """Return the code's last characters: the full code opens the order."""
+    return f"…{code[-4:]}" if len(code) > 4 else "…"
+
+
 class InstaboxTrackingCoordinator(InstaboxCoordinator):
     """Polls each tracked code and publishes the canonical parcel lists."""
 
@@ -84,6 +89,8 @@ class InstaboxTrackingCoordinator(InstaboxCoordinator):
                 if not isinstance(result, (InstaboxTrackingError, aiohttp.ClientError)):
                     raise result
                 errors += 1
+                # Some aiohttp errors quote the URL, which holds the code.
+                reason = str(result).replace(code, _short(code))
                 if (
                     isinstance(result, InstaboxTrackingError)
                     and result.status_code == 429
@@ -93,18 +100,20 @@ class InstaboxTrackingCoordinator(InstaboxCoordinator):
                         retry_afters.append(result.retry_after)
                 if code in self._failing_codes:
                     _LOGGER.debug(
-                        "Instabox fetch still failing for %s: %s", code, result
+                        "Instabox fetch still failing for %s: %s", _short(code), reason
                     )
                 else:
                     self._failing_codes.add(code)
-                    _LOGGER.warning("Instabox fetch failed for %s: %s", code, result)
+                    _LOGGER.warning(
+                        "Instabox fetch failed for %s: %s", _short(code), reason
+                    )
                 if (cached := self._raw_cache.get(code)) is not None:
                     raws[code] = cached
                 continue
 
             if code in self._failing_codes:
                 self._failing_codes.discard(code)
-                _LOGGER.info("Instabox fetch for %s recovered", code)
+                _LOGGER.info("Instabox fetch for %s recovered", _short(code))
 
             if result is None:
                 # Unknown, or not handed over yet: keep what we had, else a
