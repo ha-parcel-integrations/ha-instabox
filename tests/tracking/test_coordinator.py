@@ -152,6 +152,30 @@ async def test_a_failed_first_fetch_does_not_fake_a_delivery(hass):
     assert fired == []
 
 
+async def test_a_failed_fetch_does_not_forget_an_unknown_parcel(hass):
+    """Its delivery must still fire when a request failed in between."""
+    entry = _entry(hass, ACTIVE_CODE, DELIVERED_CODE)
+    replies = {
+        ACTIVE_CODE: box_sample(),
+        DELIVERED_CODE: None,
+    }
+    coordinator = InstaboxTrackingCoordinator(hass, _client(replies), entry)
+
+    fired = []
+    for suffix in ("parcel_registered", "parcel_status_changed", "parcel_delivered"):
+        hass.bus.async_listen(f"{DOMAIN}_{suffix}", lambda e: fired.append(e))
+
+    await coordinator._async_update_data()
+    replies[DELIVERED_CODE] = InstaboxTrackingError("HTTP 500", status_code=500)
+    await coordinator._async_update_data()
+    replies[DELIVERED_CODE] = collected_sample()
+    await coordinator._async_update_data()
+    await hass.async_block_till_done()
+
+    assert len(coordinator.delivered) == 1
+    assert [event.event_type for event in fired] == [f"{DOMAIN}_parcel_delivered"]
+
+
 async def test_everything_failing_fails_the_poll(hass):
     entry = _entry(hass, ACTIVE_CODE)
     client = _client({ACTIVE_CODE: aiohttp.ClientError("down")})
